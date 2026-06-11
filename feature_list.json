@@ -21,7 +21,7 @@
     {
       "id": "F02",
       "title": "Expenses CRUD",
-      "status": "todo",
+      "status": "done",
       "description": "Record expenses, each linked to an existing category.",
       "acceptanceCriteria": [
         "POST /expenses creates {amountCents, categoryId, note?, date?}",

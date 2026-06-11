@@ -5,7 +5,7 @@
 > Read this first at the start of every session; update it as the last step of
 > every unit of work. If it disagrees with your memory, trust the file.
 
-_Last updated: 2026-06-12_
+_Last updated: 2026-06-12 (F02 done)_
 
 ## How to use this file
 
@@ -36,15 +36,18 @@ _Last updated: 2026-06-12_
 | ID | Feature | Status | Notes |
 |----|---------|--------|-------|
 | F01 | Categories CRUD | ✅ done | Service + unit tests + e2e (real Postgres). Meets full DoD. |
-| F02 | Expenses CRUD | ⬜ todo | **Next feature.** Links each expense to an existing category. |
-| F03 | Monthly budgets | ⬜ todo | Per-category monthly limit + over-budget flag. |
+| F02 | Expenses CRUD | ✅ done | Service + 9 unit + 6 e2e. Category FK checked (400 on unknown). Meets full DoD. |
+| F03 | Monthly budgets | ⬜ todo | **Next feature.** Per-category monthly limit + over-budget flag. |
 | F04 | Summary report | ⬜ todo | Aggregate totals + breakdown by category. |
 
 ## Next action
 
-> **Start F02 — Expenses CRUD.** Follow the rules of engagement in `CLAUDE.md`
+> **Start F03 — Monthly budgets.** Follow the rules of engagement in `CLAUDE.md`
 > (one feature at a time, meet every `acceptanceCriteria`, satisfy the
-> `docs/definition-of-done.md` gate before declaring done).
+> `docs/definition-of-done.md` gate before declaring done). F03 sets a
+> `{categoryId, month (YYYY-MM), limitCents}` budget and `GET /budgets/:month`
+> returns spent-vs-limit with an `over` flag — it will need to aggregate the F02
+> expenses (sum `amountCents` by category for the month).
 
 Run `./init.sh` first to confirm the environment is healthy (deps installed,
 Postgres reachable, build/lint/unit green).
@@ -61,6 +64,16 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — **F02 Expenses CRUD done.** Added `src/expenses/` module
+  (entity, DTO, service, controller, module) wired into `app.module.ts`.
+  `amountCents` is positive-integer cents (G2); `categoryId` is verified against
+  the `category` table in the service → **400** on an unknown id (not 404).
+  `GET /expenses` supports an optional `?categoryId` filter; `:id` routes use
+  `ParseUUIDPipe`; DELETE returns 204. The service injects the `Category`
+  repository via `forFeature([Expense, Category])` (no CategoriesService
+  dependency) for the existence check. Full DoD gate green: build, lint, 17 unit
+  (9 new) + 11 e2e (6 new, real Postgres), guardrails clean. Code-reviewer
+  sub-agent verdict: READY.
 - **2026-06-12** — Fixed context-budget hook: (1) now reads **real usage tokens**
   from the transcript (input+cache_read+cache_creation) instead of a bytes/4
   estimate; (2) the `[1m]` 1M-context suffix is **not** in the transcript (model
