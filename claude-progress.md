@@ -5,7 +5,7 @@
 > Read this first at the start of every session; update it as the last step of
 > every unit of work. If it disagrees with your memory, trust the file.
 
-_Last updated: 2026-06-12 (F02 done)_
+_Last updated: 2026-06-12 (F03 done)_
 
 ## How to use this file
 
@@ -37,17 +37,18 @@ _Last updated: 2026-06-12 (F02 done)_
 |----|---------|--------|-------|
 | F01 | Categories CRUD | ✅ done | Service + unit tests + e2e (real Postgres). Meets full DoD. |
 | F02 | Expenses CRUD | ✅ done | Service + 9 unit + 6 e2e. Category FK checked (400 on unknown). Meets full DoD. |
-| F03 | Monthly budgets | ⬜ todo | **Next feature.** Per-category monthly limit + over-budget flag. |
-| F04 | Summary report | ⬜ todo | Aggregate totals + breakdown by category. |
+| F03 | Monthly budgets | ✅ done | Service + 8 unit + 7 e2e. Idempotent set + spent-vs-limit + over flag. Meets full DoD. |
+| F04 | Summary report | ⬜ todo | **Next feature.** Aggregate totals + breakdown by category. |
 
 ## Next action
 
-> **Start F03 — Monthly budgets.** Follow the rules of engagement in `CLAUDE.md`
+> **Start F04 — Summary report.** Follow the rules of engagement in `CLAUDE.md`
 > (one feature at a time, meet every `acceptanceCriteria`, satisfy the
-> `docs/definition-of-done.md` gate before declaring done). F03 sets a
-> `{categoryId, month (YYYY-MM), limitCents}` budget and `GET /budgets/:month`
-> returns spent-vs-limit with an `over` flag — it will need to aggregate the F02
-> expenses (sum `amountCents` by category for the month).
+> `docs/definition-of-done.md` gate before declaring done). F04 adds
+> `GET /reports/summary?month=YYYY-MM` returning a total plus a per-category
+> breakdown — it aggregates the F02 expenses the same way F03 does (sum
+> `amountCents` by category, filtered to the month via the `date` prefix). The
+> month-filter + JS aggregation pattern from `budgets.service.ts` is reusable.
 
 Run `./init.sh` first to confirm the environment is healthy (deps installed,
 Postgres reachable, build/lint/unit green).
@@ -64,6 +65,20 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — **F03 Monthly budgets done.** Added `src/budgets/` module
+  (entity, DTO, service, controller, module) wired into `app.module.ts`.
+  `POST /budgets` sets `{categoryId, month (YYYY-MM), limitCents}` — **idempotent**:
+  a `@Unique(['categoryId','month'])` constraint + find-then-update means re-POSTing
+  the same pair updates the limit instead of duplicating. `categoryId` is verified
+  against the `category` table → **400** on unknown (like F02). `month` is validated
+  by a `@Matches(YYYY-MM)` DTO rule on POST **and** re-checked in the service for the
+  `GET /budgets/:month` path param (params skip the body DTO). `GET /budgets/:month`
+  returns each budget with `spentCents` (sum of F02 expenses whose `date` starts with
+  the month — null dates / other months / un-budgeted categories excluded), `limitCents`,
+  and an `over` flag (`spent > limit`, strict). Spend aggregation is done in JS over
+  `expenses.find()` (simple + mockable; a WHERE-prefix query is the scale-up path).
+  Full DoD gate green: build, lint, 25 unit (8 new) + 18 e2e (7 new, real Postgres),
+  guardrails clean. Code-reviewer sub-agent verdict: READY.
 - **2026-06-12** — Added a **permissions allowlist** to `.claude/settings.json`
   so the harness runs autonomously: `Edit`/`Write`/`Read` + the dev/test gate +
   local git through `commit` are allowed (no prompts), while `git push`/`gh pr`

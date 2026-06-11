@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { BudgetsModule } from './budgets/budgets.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ExpensesModule } from './expenses/expenses.module';
 
@@ -25,6 +26,7 @@ import { ExpensesModule } from './expenses/expenses.module';
     }),
     CategoriesModule,
     ExpensesModule,
+    BudgetsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -36,7 +36,7 @@
     {
       "id": "F03",
       "title": "Monthly budgets",
-      "status": "todo",
+      "status": "done",
       "description": "Set a monthly budget per category and detect over-budget.",
       "acceptanceCriteria": [
         "POST /budgets sets {categoryId, month (YYYY-MM), limitCents}",
