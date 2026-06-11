@@ -16,7 +16,7 @@ _Last updated: 2026-06-12_
 3. **On finishing a unit of work:** append to the Log, update "Next action", and
    bump the _Last updated_ date.
 
-## Harness build-out (the 5 subsystems)
+## Harness build-out (9 subsystems)
 
 | # | Subsystem | Artifact | Status |
 |---|-----------|----------|--------|
@@ -25,6 +25,10 @@ _Last updated: 2026-06-12_
 | 3 | Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ✅ done |
 | 4 | State | `claude-progress.md` | ✅ done (this file) |
 | 5 | Session Lifecycle | `init.sh` | ✅ done |
+| 6 | Memory | `docs/memory.md` | ✅ done |
+| 7 | Guardrails | `docs/guardrails.md` + `scripts/guardrails.sh` + `.githooks/` | ✅ done |
+| 8 | Human-in-the-loop | `docs/human-in-the-loop.md` | ✅ done |
+| 9 | Sub-agents | `.claude/agents/` + `docs/sub-agents.md` | ✅ done |
 
 ## Feature scope (mirror of `feature_list.json`)
 
@@ -56,8 +60,13 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — Harness expansion: added subsystems 6–9 — Memory
+  (`docs/memory.md`), Guardrails (`docs/guardrails.md` + `scripts/guardrails.sh`
+  + opt-in `.githooks/pre-commit`, wired into `init.sh`), Human-in-the-loop
+  (`docs/human-in-the-loop.md`), and Sub-agents (`.claude/agents/` +
+  `docs/sub-agents.md`). Updated CLAUDE.md map + rules of engagement.
 - **2026-06-12** — Phase 4: added `claude-progress.md` (State) and `init.sh`
-  (Session Lifecycle). Harness now complete; all 5 subsystems in place.
+  (Session Lifecycle). Baseline 5 subsystems in place.
 - **2026-06-12** — Phase 3: added F01 e2e test (real route + real Postgres) and
   `docs/definition-of-done.md`; fixed lint; verified full DoD gate green and
   committed (`d8087976`). F01 is genuinely done.

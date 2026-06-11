@@ -19,21 +19,33 @@ A personal expense management API: users log spending by **category**, set
 | Test (e2e) | `npm run test:e2e` |
 | Lint | `npm run lint` |
 
-## Harness map (5 subsystems)
+## Harness map (9 subsystems)
 
 | Subsystem | File in repo | Status |
 |-----------|--------------|--------|
-| 1. Instructions | `CLAUDE.md` + `docs/` | ✅ Phase 1 |
-| 2. Scope | `feature_list.json` | ✅ Phase 2 |
-| 3. Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ✅ Phase 3 |
-| 4. State | `claude-progress.md` | ✅ Phase 4 |
-| 5. Session Lifecycle | `init.sh` | ✅ Phase 4 |
+| 1. Instructions | `CLAUDE.md` + `docs/` | ✅ |
+| 2. Scope | `feature_list.json` | ✅ |
+| 3. Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ✅ |
+| 4. State | `claude-progress.md` | ✅ |
+| 5. Session Lifecycle | `init.sh` | ✅ |
+| 6. Memory | `docs/memory.md` | ✅ |
+| 7. Guardrails | `docs/guardrails.md` + `scripts/guardrails.sh` + `.githooks/` | ✅ |
+| 8. Human-in-the-loop | `docs/human-in-the-loop.md` | ✅ |
+| 9. Sub-agents | `.claude/agents/` + `docs/sub-agents.md` | ✅ |
+
+**State vs Memory:** `claude-progress.md` = where we are / what's next (changes
+every session). `docs/memory.md` = durable knowledge & gotchas (only grows). Read
+both at session start.
 
 ## Detailed docs (read when needed)
 
 - `docs/architecture.md` — directory structure, the module/controller/service layers.
 - `docs/conventions.md` — code conventions, naming, validation, error handling.
-- *(more to be added through each phase)*
+- `docs/definition-of-done.md` — the gate a feature must pass to be "done".
+- `docs/memory.md` — durable knowledge & gotchas (read at session start).
+- `docs/guardrails.md` — the hard "never" rules (auto-enforced).
+- `docs/human-in-the-loop.md` — when to stop and ask the human.
+- `docs/sub-agents.md` — how to delegate work to specialized sub-agents.
 
 ## Rules of engagement
 
@@ -44,3 +56,9 @@ A personal expense management API: users log spending by **category**, set
 3. **The repo is the source of truth.** Every decision/progress update must be written to a file
    in the repo (`claude-progress.md`), not kept in chat-session memory. *(L03, L05)*
 4. **Small, clear commits.** Each feature gets one (or a few) commits whose message describes "what was done".
+5. **Guardrails are not optional.** Never violate a rule in `docs/guardrails.md`; if a task
+   seems to require it, that's a checkpoint — stop and ask. `scripts/guardrails.sh` enforces them.
+6. **Know when to stop.** At a checkpoint in `docs/human-in-the-loop.md` (scope changes,
+   destructive ops, pushing/PRs, secrets), pause and ask — don't guess. *(L08)*
+7. **Delegate big work.** For a whole feature, orchestrate via the sub-agents in
+   `docs/sub-agents.md` (implement → test → review) instead of doing it all in one context. *(L07)*

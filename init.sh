@@ -102,6 +102,8 @@ if $QUICK; then
   step "Health gate"
   warn "--quick: skipping build/lint/test"
 else
+  step "Guardrails"; bash scripts/guardrails.sh >/dev/null && ok "guardrails clean" \
+    || { err "guardrail violation — run 'scripts/guardrails.sh' for details"; exit 1; }
   step "Build";       npm run build  >/dev/null && ok "build compiles"
   step "Lint";        npm run lint   >/dev/null && ok "lint clean"
   step "Unit tests";  npm test       >/dev/null && ok "unit tests pass"
@@ -110,6 +112,15 @@ else
   else
     warn "Skipped e2e (run './init.sh --e2e' to include; needs a live DB)."
   fi
+fi
+
+# ---- 5b. pre-commit hook (opt-in) -------------------------------------------
+step "Pre-commit hook"
+if [ "$(git config --get core.hooksPath || true)" = ".githooks" ]; then
+  ok "guardrail hook active (core.hooksPath=.githooks)"
+else
+  warn "guardrail hook not installed. Enable with:"
+  printf '      git config core.hooksPath .githooks\n'
 fi
 
 # ---- 6. where are we ---------------------------------------------------------

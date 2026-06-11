@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# Pre-commit hook (Subsystem 7 enforcement). Opt-in:
+#   git config core.hooksPath .githooks
+#
+# Runs the guardrail check against staged files and lints them. A tripped
+# guardrail aborts the commit. Emergency bypass: git commit --no-verify.
+
+set -uo pipefail
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# 1. Guardrails on staged files.
+if ! bash scripts/guardrails.sh --staged; then
+  echo "commit aborted: guardrail violation (see above). Bypass with --no-verify." >&2
+  exit 1
+fi
+
+# 2. Lint (only if TS files are staged).
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '\.ts$'; then
+  if ! npm run lint --silent >/dev/null 2>&1; then
+    echo "commit aborted: lint failed. Run 'npm run lint' to see details." >&2
+    exit 1
+  fi
+fi
+
+exit 0
