@@ -44,13 +44,23 @@ How to hand off (in order):
    for a new agent), **or** compact and spawn a continuation agent.
 
 Enforcement — `context-budget.js` (the `UserPromptSubmit` hook):
-- **Window is aligned to the active model, not hardcoded.** It reads the model id
-  from the hook payload / transcript and maps it to that model's window — 1M for
-  `[1m]` variants, 200k otherwise. Override with `CONTEXT_WINDOW_TOKENS`.
+- **Used tokens are read from the transcript's real usage records**
+  (`input_tokens + cache_read_input_tokens + cache_creation_input_tokens` of the
+  latest turn ≈ the live context the model actually read). Far more accurate than
+  a byte estimate; it falls back to ~4 bytes/token only if usage is absent.
+- **Window resolution (aligned to the model):**
+  1. `CONTEXT_WINDOW_TOKENS` env — declare your runtime window. **Set in
+     `.claude/settings.json`** (`1000000` here, because this project runs on the
+     1M model).
+  2. else model id contains `1m` → 1,000,000
+  3. else → 200,000 (standard Claude window).
+  > Why the env is needed: the runtime extended-context selection `[1m]` is **not
+  > recorded in the transcript** — the model logs as the base id
+  > (`claude-opus-4-8`). So a 1M setup must *declare* its window; it can't be
+  > inferred. Auto-detection (steps 2–3) covers models whose id carries `1m`.
 - Budget percent is `CONTEXT_BUDGET_PERCENT` (set to `50` in `.claude/settings.json`).
-- Usage is **estimated** from transcript size (~4 bytes/token) — a conservative
-  upper bound that overestimates after a compaction. It's a "wrap up now" nudge,
-  not a precise gauge; the real discipline is handing off when it fires.
+- Note: usage figures may overstate the live window right after a compaction (the
+  transcript keeps full history); treat a trip as "wrap up and hand off now."
 
 ## This is the same idea as the other harness pieces
 

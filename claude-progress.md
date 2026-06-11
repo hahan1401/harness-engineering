@@ -61,6 +61,13 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — Fixed context-budget hook: (1) now reads **real usage tokens**
+  from the transcript (input+cache_read+cache_creation) instead of a bytes/4
+  estimate; (2) the `[1m]` 1M-context suffix is **not** in the transcript (model
+  logs as `claude-opus-4-8`), so the window is declared via
+  `CONTEXT_WINDOW_TOKENS=1000000` in `.claude/settings.json` (model-id `1m`
+  match remains the portable fallback). This cleared a false "108% of 200k"
+  alarm — real usage was ~154k tokens ≈ 15% of the 1M window.
 - **2026-06-12** — Context-budget rule added to Subsystem 10: `UserPromptSubmit`
   hook (`scripts/hooks/context-budget.js`) warns when the window exceeds 50% and
   tells the agent to hand off (`handoff` skill / fresh agent). The window size is

@@ -1,7 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
-    "CONTEXT_BUDGET_PERCENT": "50"
+    "CONTEXT_BUDGET_PERCENT": "50",
+    "CONTEXT_WINDOW_TOKENS": "1000000"
   },
   "hooks": {
     "UserPromptSubmit": [
