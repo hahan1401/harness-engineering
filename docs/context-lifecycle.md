@@ -12,6 +12,7 @@
 |--------|-----------|--------|--------------|
 | **Context is born** | `SessionStart` (`startup`/`resume`/`clear`) | `session-start.sh` | Injects current harness state into context — next feature, "Next action" from `claude-progress.md`, recent `docs/memory.md` entries, and the standing reminders. The session starts *informed*. |
 | **Context is mutated** | `PostToolUse` (`Edit`\|`Write`) | `post-edit-guard.sh` | Runs `scripts/guardrails.sh` on the just-edited `.ts` file. A violation exits 2; the message is fed back to the model to fix immediately — enforcement at the moment of change, not at commit. |
+| **Context is over budget** | `UserPromptSubmit` | `context-budget.js` | Estimates window usage each turn; once over the budget (default **50%**), injects a reminder to flush state and **hand off** to a fresh agent instead of growing the window. See the budget rule below. |
 | **Context is lost** | `PreCompact` | `pre-compact-persist.sh` | Before the window is summarized away, reminds to flush durable state to `claude-progress.md` + `docs/memory.md`, since after compaction the repo is all that survives. |
 
 ## How a hook talks to the model
@@ -27,6 +28,29 @@ Each hook receives a JSON payload on **stdin** (`hook_event_name`, `cwd`,
   written to fail safe, so a broken hook never blocks a session.
 
 `$CLAUDE_PROJECT_DIR` is set to the repo root inside hook commands.
+
+## The context-budget rule (50% → hand off)
+
+**Never let the context window exceed its budget (default 50%).** A long context
+degrades reasoning and, on 1M-token models, falls out of the prompt cache —
+slower and costlier every turn. So at the halfway mark the agent **stops adding
+work to this context and hands off** to a fresh one rather than pushing on toward
+the ~95% auto-compaction line.
+
+How to hand off (in order):
+1. Flush durable state to disk — `claude-progress.md` (State) and `docs/memory.md`
+   (Memory) — so nothing in-context is lost.
+2. Invoke the **`handoff`** skill (compacts this conversation into a pickup doc
+   for a new agent), **or** compact and spawn a continuation agent.
+
+Enforcement — `context-budget.js` (the `UserPromptSubmit` hook):
+- **Window is aligned to the active model, not hardcoded.** It reads the model id
+  from the hook payload / transcript and maps it to that model's window — 1M for
+  `[1m]` variants, 200k otherwise. Override with `CONTEXT_WINDOW_TOKENS`.
+- Budget percent is `CONTEXT_BUDGET_PERCENT` (set to `50` in `.claude/settings.json`).
+- Usage is **estimated** from transcript size (~4 bytes/token) — a conservative
+  upper bound that overestimates after a compaction. It's a "wrap up now" nudge,
+  not a precise gauge; the real discipline is handing off when it fires.
 
 ## This is the same idea as the other harness pieces
 

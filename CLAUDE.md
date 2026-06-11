@@ -64,3 +64,6 @@ both at session start.
    destructive ops, pushing/PRs, secrets), pause and ask — don't guess. *(L08)*
 7. **Delegate big work.** For a whole feature, orchestrate via the sub-agents in
    `docs/sub-agents.md` (implement → test → review) instead of doing it all in one context. *(L07)*
+8. **Mind the context budget.** Keep the context window under 50% (the budget hook in
+   `docs/context-lifecycle.md` warns you). At the threshold, flush state and **hand off** —
+   use the `handoff` skill or spawn a fresh agent — rather than growing this window.

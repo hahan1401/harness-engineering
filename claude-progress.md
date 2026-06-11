@@ -61,6 +61,12 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — Context-budget rule added to Subsystem 10: `UserPromptSubmit`
+  hook (`scripts/hooks/context-budget.js`) warns when the window exceeds 50% and
+  tells the agent to hand off (`handoff` skill / fresh agent). The window size is
+  **aligned to the active model** (1M for `[1m]` variants, else 200k; override
+  `CONTEXT_WINDOW_TOKENS`), not hardcoded. `CONTEXT_BUDGET_PERCENT=50` in
+  `.claude/settings.json`. Tested across models + env override.
 - **2026-06-12** — Subsystem 10 (Context Lifecycle): added Claude Code hooks in
   `.claude/settings.json` + `scripts/hooks/` — `SessionStart` hydrates context
   with harness state, `PostToolUse(Edit|Write)` runs guardrails on the changed
