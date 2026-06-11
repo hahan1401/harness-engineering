@@ -19,7 +19,7 @@ A personal expense management API: users log spending by **category**, set
 | Test (e2e) | `npm run test:e2e` |
 | Lint | `npm run lint` |
 
-## Harness map (9 subsystems)
+## Harness map (10 subsystems)
 
 | Subsystem | File in repo | Status |
 |-----------|--------------|--------|
@@ -32,6 +32,7 @@ A personal expense management API: users log spending by **category**, set
 | 7. Guardrails | `docs/guardrails.md` + `scripts/guardrails.sh` + `.githooks/` | ✅ |
 | 8. Human-in-the-loop | `docs/human-in-the-loop.md` | ✅ |
 | 9. Sub-agents | `.claude/agents/` + `docs/sub-agents.md` | ✅ |
+| 10. Context Lifecycle | `.claude/settings.json` hooks + `scripts/hooks/` + `docs/context-lifecycle.md` | ✅ |
 
 **State vs Memory:** `claude-progress.md` = where we are / what's next (changes
 every session). `docs/memory.md` = durable knowledge & gotchas (only grows). Read
@@ -46,6 +47,7 @@ both at session start.
 - `docs/guardrails.md` — the hard "never" rules (auto-enforced).
 - `docs/human-in-the-loop.md` — when to stop and ask the human.
 - `docs/sub-agents.md` — how to delegate work to specialized sub-agents.
+- `docs/context-lifecycle.md` — hooks that auto-load/enforce/persist across the session.
 
 ## Rules of engagement
 

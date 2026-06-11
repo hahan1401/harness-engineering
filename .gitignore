@@ -20,6 +20,7 @@ coverage/
 # OS / editor
 .DS_Store
 
-# Claude Code: track shared harness (agents), ignore local/personal bits
+# Claude Code: track shared harness (agents + hook config), ignore local bits
 .claude/*
 !.claude/agents/
+!.claude/settings.json

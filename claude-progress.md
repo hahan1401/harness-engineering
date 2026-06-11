@@ -29,6 +29,7 @@ _Last updated: 2026-06-12_
 | 7 | Guardrails | `docs/guardrails.md` + `scripts/guardrails.sh` + `.githooks/` | ✅ done |
 | 8 | Human-in-the-loop | `docs/human-in-the-loop.md` | ✅ done |
 | 9 | Sub-agents | `.claude/agents/` + `docs/sub-agents.md` | ✅ done |
+| 10 | Context Lifecycle | `.claude/settings.json` hooks + `scripts/hooks/` + `docs/context-lifecycle.md` | ✅ done |
 
 ## Feature scope (mirror of `feature_list.json`)
 
@@ -60,6 +61,12 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — Subsystem 10 (Context Lifecycle): added Claude Code hooks in
+  `.claude/settings.json` + `scripts/hooks/` — `SessionStart` hydrates context
+  with harness state, `PostToolUse(Edit|Write)` runs guardrails on the changed
+  `.ts` file (exit 2 feedback on violation), `PreCompact` reminds to persist
+  state. Generalized `scripts/guardrails.sh` to scan explicit file paths.
+  Documented in `docs/context-lifecycle.md`. All three hooks tested.
 - **2026-06-12** — Harness expansion: added subsystems 6–9 — Memory
   (`docs/memory.md`), Guardrails (`docs/guardrails.md` + `scripts/guardrails.sh`
   + opt-in `.githooks/pre-commit`, wired into `init.sh`), Human-in-the-loop

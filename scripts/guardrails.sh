@@ -6,22 +6,34 @@
 # Usage:
 #   scripts/guardrails.sh            # scan tracked src/ + test/ (and repo for .env)
 #   scripts/guardrails.sh --staged   # scan only git-staged files (pre-commit hook)
+#   scripts/guardrails.sh <file>...  # scan explicit files (used by the edit hook)
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 STAGED=false
-[ "${1:-}" = "--staged" ] && STAGED=true
+EXPLICIT=()
+for a in "$@"; do
+  case "$a" in
+    --staged) STAGED=true ;;
+    *) EXPLICIT+=("$a") ;;
+  esac
+done
 
 violations=0
 report() { printf '  \033[31m✗ %s\033[0m\n     %s\n' "$1" "$2"; violations=$((violations + 1)); }
 hit()    { printf '       %s\n' "$1"; }
 
 # Build the list of files to scan.
-if $STAGED; then
-  mapfile -t FILES < <(git diff --cached --name-only --diff-filter=ACM -- 'src/*.ts' 'test/*.ts')
+if [ ${#EXPLICIT[@]} -gt 0 ]; then
+  FILES=(); for f in "${EXPLICIT[@]}"; do [[ "$f" == *.ts && -f "$f" ]] && FILES+=("$f"); done
+  SCOPE="explicit"
+elif $STAGED; then
+  mapfile -t FILES < <(git diff --cached --name-only --diff-filter=ACM -- src test | grep -E '\.ts$')
+  SCOPE="staged"
 else
-  mapfile -t FILES < <(git ls-files 'src/*.ts' 'test/*.ts')
+  mapfile -t FILES < <(git ls-files -- src test | grep -E '\.ts$')
+  SCOPE="tracked src/+test/"
 fi
 
 # grep across $FILES for a pattern; returns matching "file:line:..." lines.
@@ -30,7 +42,7 @@ scan() {
   grep -nEH "$1" "${FILES[@]}" 2>/dev/null
 }
 
-printf '\033[1m▸ Guardrails\033[0m (%s)\n' "$($STAGED && echo staged || echo 'tracked src/+test/')"
+printf '\033[1m▸ Guardrails\033[0m (%s)\n' "$SCOPE"
 
 # --- G1: no committed .env / secrets -----------------------------------------
 if git ls-files --error-unmatch .env >/dev/null 2>&1; then
