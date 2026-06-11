@@ -35,3 +35,23 @@
 
 In Claude Code, surface a checkpoint with the `AskUserQuestion` tool (or a plain
 question) — and for switching into planning before a large change, `EnterPlanMode`.
+
+## Autonomy is enforced by permissions, not willpower
+
+The stop line above is also encoded as a **permissions allowlist** in
+`.claude/settings.json`, so the agent acts freely on in-scope work and the
+harness only prompts you at the real checkpoints:
+
+- **`allow`** — the in-scope feature loop runs without prompts: `Edit`/`Write`/
+  `Read`, the dev/test gate (`npm run build|lint|test|test:e2e`, `./init.sh`,
+  `scripts/...`), and local git up to **commit** (`git add`/`commit`/`diff`/
+  `log`/`restore`/`switch`/`checkout`), plus `docker exec` for the DB.
+- **`ask`** — the outward-facing checkpoints still stop for you: `git push`,
+  `gh pr ...`, any `gh ...`.
+- **`deny`** — never, even if asked mid-task: `rm -rf`, `git push --force`,
+  `sudo`.
+
+So "implement the next feature" is fully autonomous; "ship it" is not. To widen
+or narrow this, edit the `permissions` block (or override personally in
+`.claude/settings.local.json`). Permission changes are read at session start —
+restart the session (or re-approve once) for edits to take effect.

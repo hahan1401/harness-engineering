@@ -64,6 +64,12 @@ Postgres reachable, build/lint/unit green).
 
 ## Log (newest first)
 
+- **2026-06-12** — Added a **permissions allowlist** to `.claude/settings.json`
+  so the harness runs autonomously: `Edit`/`Write`/`Read` + the dev/test gate +
+  local git through `commit` are allowed (no prompts), while `git push`/`gh pr`
+  stay in `ask` and `rm -rf`/`git push --force`/`sudo` are denied. This lines the
+  permission boundary up with `docs/human-in-the-loop.md`. NOTE: permissions load
+  at session start — restart for them to take effect.
 - **2026-06-12** — **F02 Expenses CRUD done.** Added `src/expenses/` module
   (entity, DTO, service, controller, module) wired into `app.module.ts`.
   `amountCents` is positive-integer cents (G2); `categoryId` is verified against
