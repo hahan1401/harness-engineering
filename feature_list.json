@@ -6,7 +6,7 @@
     {
       "id": "F01",
       "title": "Categories CRUD",
-      "status": "in_progress",
+      "status": "done",
       "description": "Manage expense categories (e.g. Food, Transport).",
       "acceptanceCriteria": [
         "POST /categories creates a category {name} and returns it with a generated id",
