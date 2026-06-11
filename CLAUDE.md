@@ -12,7 +12,7 @@ A personal expense management API: users log spending by **category**, set
 
 | Task | Command |
 |------|---------|
-| Install & check environment | `./init.sh` *(Phase 4)* |
+| Install & check environment | `./init.sh` (add `--e2e` to include e2e) |
 | Run dev | `npm run start:dev` |
 | Build | `npm run build` |
 | Test (unit) | `npm test` |
@@ -24,10 +24,10 @@ A personal expense management API: users log spending by **category**, set
 | Subsystem | File in repo | Status |
 |-----------|--------------|--------|
 | 1. Instructions | `CLAUDE.md` + `docs/` | ✅ Phase 1 |
-| 2. Scope | `feature_list.json` | ⏳ Phase 2 |
-| 3. Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ⏳ Phase 3 |
-| 4. State | `claude-progress.md` | ⏳ Phase 4 |
-| 5. Session Lifecycle | `init.sh` | ⏳ Phase 4 |
+| 2. Scope | `feature_list.json` | ✅ Phase 2 |
+| 3. Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ✅ Phase 3 |
+| 4. State | `claude-progress.md` | ✅ Phase 4 |
+| 5. Session Lifecycle | `init.sh` | ✅ Phase 4 |
 
 ## Detailed docs (read when needed)
 

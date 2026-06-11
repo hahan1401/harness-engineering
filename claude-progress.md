@@ -1,0 +1,66 @@
+# claude-progress.md — Project State
+
+> **Subsystem 4 of the harness: State.** This file is the agent's durable memory.
+> The repo is the source of truth, not the chat session (rule 3 / L03, L05).
+> Read this first at the start of every session; update it as the last step of
+> every unit of work. If it disagrees with your memory, trust the file.
+
+_Last updated: 2026-06-12_
+
+## How to use this file
+
+1. **On session start:** read this file + `feature_list.json`. The "Next action"
+   below tells you exactly where to pick up.
+2. **As you work:** keep the feature table in sync (`todo → in_progress → done`),
+   matching `feature_list.json`.
+3. **On finishing a unit of work:** append to the Log, update "Next action", and
+   bump the _Last updated_ date.
+
+## Harness build-out (the 5 subsystems)
+
+| # | Subsystem | Artifact | Status |
+|---|-----------|----------|--------|
+| 1 | Instructions | `CLAUDE.md` + `docs/` | ✅ done |
+| 2 | Scope | `feature_list.json` | ✅ done |
+| 3 | Verification | `test/`, `*.spec.ts`, `docs/definition-of-done.md` | ✅ done |
+| 4 | State | `claude-progress.md` | ✅ done (this file) |
+| 5 | Session Lifecycle | `init.sh` | ✅ done |
+
+## Feature scope (mirror of `feature_list.json`)
+
+| ID | Feature | Status | Notes |
+|----|---------|--------|-------|
+| F01 | Categories CRUD | ✅ done | Service + unit tests + e2e (real Postgres). Meets full DoD. |
+| F02 | Expenses CRUD | ⬜ todo | **Next feature.** Links each expense to an existing category. |
+| F03 | Monthly budgets | ⬜ todo | Per-category monthly limit + over-budget flag. |
+| F04 | Summary report | ⬜ todo | Aggregate totals + breakdown by category. |
+
+## Next action
+
+> **Start F02 — Expenses CRUD.** Follow the rules of engagement in `CLAUDE.md`
+> (one feature at a time, meet every `acceptanceCriteria`, satisfy the
+> `docs/definition-of-done.md` gate before declaring done).
+
+Run `./init.sh` first to confirm the environment is healthy (deps installed,
+Postgres reachable, build/lint/unit green).
+
+## Decisions log
+
+- **Money is stored as integer cents** (`amountCents`), never floats — avoids
+  rounding errors. (Established in scope for F02.)
+- **`synchronize: true` in dev** auto-creates tables from entities; must switch to
+  real migrations before production. (`app.module.ts`)
+- **e2e runs `--runInBand`** so suites share the single Postgres DB serially and
+  don't race on `DELETE FROM`-style fixtures.
+- **Duplicate category names rejected case-insensitively** with HTTP 400. (F01)
+
+## Log (newest first)
+
+- **2026-06-12** — Phase 4: added `claude-progress.md` (State) and `init.sh`
+  (Session Lifecycle). Harness now complete; all 5 subsystems in place.
+- **2026-06-12** — Phase 3: added F01 e2e test (real route + real Postgres) and
+  `docs/definition-of-done.md`; fixed lint; verified full DoD gate green and
+  committed (`d8087976`). F01 is genuinely done.
+- **earlier** — F01 Categories CRUD service + unit tests (`8d642175`);
+  PostgreSQL via TypeORM wired (`fe8d696c`); `feature_list.json` scope
+  (`4593a718`); `CLAUDE.md` + `docs/` instructions (`3ace245a`).
