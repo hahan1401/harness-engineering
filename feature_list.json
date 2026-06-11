@@ -1,0 +1,58 @@
+{
+  "project": "expense-manager",
+  "description": "Machine-readable scope. Work the FIRST feature whose status is not 'done'. Finish it completely (acceptanceCriteria all met) before starting the next. Update status as you go: todo -> in_progress -> done.",
+  "statuses": ["todo", "in_progress", "done"],
+  "features": [
+    {
+      "id": "F01",
+      "title": "Categories CRUD",
+      "status": "todo",
+      "description": "Manage expense categories (e.g. Food, Transport).",
+      "acceptanceCriteria": [
+        "POST /categories creates a category {name} and returns it with a generated id",
+        "GET /categories lists all categories",
+        "GET /categories/:id returns one, or 404 if not found",
+        "DELETE /categories/:id removes one, or 404 if not found",
+        "Duplicate name (case-insensitive) is rejected with 400",
+        "Unit test for the service (happy path + duplicate + not-found)",
+        "Build passes, lint clean"
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Expenses CRUD",
+      "status": "todo",
+      "description": "Record expenses, each linked to an existing category.",
+      "acceptanceCriteria": [
+        "POST /expenses creates {amountCents, categoryId, note?, date?}",
+        "amountCents must be a positive integer (money stored as cents)",
+        "categoryId must reference an existing category, else 400",
+        "GET /expenses lists all; supports optional ?categoryId filter",
+        "GET /expenses/:id returns one or 404",
+        "DELETE /expenses/:id removes one or 404",
+        "Unit + e2e tests pass, build + lint clean"
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Monthly budgets",
+      "status": "todo",
+      "description": "Set a monthly budget per category and detect over-budget.",
+      "acceptanceCriteria": [
+        "POST /budgets sets {categoryId, month (YYYY-MM), limitCents}",
+        "GET /budgets/:month returns budgets with spent vs limit and over flag",
+        "Tests pass, build + lint clean"
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Summary report",
+      "status": "todo",
+      "description": "Aggregate spending totals.",
+      "acceptanceCriteria": [
+        "GET /reports/summary?month=YYYY-MM returns total + breakdown by category",
+        "Tests pass, build + lint clean"
+      ]
+    }
+  ]
+}
