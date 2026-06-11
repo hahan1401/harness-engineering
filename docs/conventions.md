@@ -22,6 +22,13 @@
 - A feature is **not done** until its tests pass. See `docs/definition-of-done.md`
   (added in Phase 3).
 
+## Persistence (TypeORM / Postgres)
+- One `@Entity()` class per domain type in `<feature>/entities/`.
+- Register it with `TypeOrmModule.forFeature([Entity])` in the feature module.
+- Inject `@InjectRepository(Entity) private repo: Repository<Entity>` into the service.
+- Use a UUID primary key: `@PrimaryGeneratedColumn('uuid')`.
+- Money columns store integer cents (`int`), never floats.
+
 ## Module wiring
 - New feature module is imported into `app.module.ts`.
 - Keep controllers thin; put logic in services (see `docs/architecture.md`).

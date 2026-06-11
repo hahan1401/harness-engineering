@@ -14,11 +14,12 @@ Controller   ← routing, request/response shape, DTO validation
 Service      ← business logic, orchestration (the "brain")
    │
    ▼
-Repository   ← data access (in-memory for now → DB later)
+Repository   ← data access via TypeORM (PostgreSQL)
 ```
 
 Rule: controllers stay thin (no business logic); services hold logic; data access
-is isolated so we can swap in-memory storage for a real DB without touching services.
+goes through an injected TypeORM `Repository<Entity>`, so services never build SQL
+by hand.
 
 ## Planned modules
 
@@ -41,11 +42,18 @@ src/
     ├── <feature>.controller.ts
     ├── <feature>.service.ts
     ├── dto/                # request DTOs with class-validator decorators
-    └── entities/           # domain types
+    └── entities/           # TypeORM @Entity classes
 ```
 
 ## Persistence
 
-Start with an **in-memory repository** (a `Map`) to keep the focus on harness
-engineering, not database setup. The repository layer is an interface, so we can
-introduce TypeORM/Prisma later without changing controllers or services.
+**PostgreSQL via TypeORM.** Connection is configured in `app.module.ts` from the
+`DATABASE_URL` env var (see `.env.example`). Each feature module registers its
+entity with `TypeOrmModule.forFeature([Entity])` and injects the generated
+`Repository<Entity>` into its service.
+
+- Entities live in `<feature>/entities/*.ts` as `@Entity()` classes.
+- `synchronize: true` is on in dev (tables auto-created from entities); switch to
+  migrations before production.
+- The DB runs locally on `localhost:5432`; `init.sh` (Phase 4) will verify it is
+  reachable before work starts.
