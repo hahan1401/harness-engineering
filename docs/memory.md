@@ -26,10 +26,13 @@ in `[brackets]` so it's scannable.
 
 ## Entries
 
-- **2026-06-12** `[env]` The local Postgres on `localhost:5432` is a **shared
-  container from another project** (`pickleball-...-db-1`), not a dedicated one.
-  The `expense_manager` database already exists inside it. Don't assume a clean
-  DB; e2e tests `DELETE FROM <table>` in `beforeAll` to stay deterministic.
+- **2026-06-12** `[env]` This project now ships its **own** Postgres via
+  `compose.yaml` (service `expense-db`, container `expense-pg`, image
+  `postgres:16`, db `expense_manager`) — bring it up with `docker compose up -d`.
+  It binds `localhost:5432`, which historically hosted a **shared container from
+  another project** (`pickleball-...-db-1`); stop that first or the port collides.
+  Either way, don't assume a clean DB — e2e tests `DELETE FROM <table>` in
+  `beforeAll` to stay deterministic.
 
 - **2026-06-12** `[testing]` e2e suites **must** run `--runInBand`. They share the
   one Postgres DB; running in parallel makes fixture cleanup (`DELETE FROM`) race
